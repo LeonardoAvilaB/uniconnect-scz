@@ -1,0 +1,18 @@
+﻿# Dependencias
+node_modules/
+
+# Compilados
+dist/
+out/
+*.tsbuildinfo
+coverage/
+
+# Variables de entorno (claves, contraseñas)
+.env
+.env.*
+!.env.example
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+*.log
