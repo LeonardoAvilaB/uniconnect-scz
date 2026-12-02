@@ -1,6 +1,6 @@
-import { Student } from '../interfaces/student.interface';
+import type { Student } from '../interfaces/student.interface';
 
-export const students: Student[] = [
+export const STUDENTS: Student[] = [
   {
     student_id: 'S-10045',
     full_name: 'Andrés Castillo Montaño',

@@ -1,11 +1,11 @@
-import{student} from '../interfaces/student.interface';
+import type { Student } from '../interfaces/student.interface';
 
-export const students: student[] = [
+export const STUDENTS: Student[] = [
     {
         id: 1,
         nombres: 'Leonardo',
         apellidos: 'Avila Bejarano',
-        matricula: '202012345',
+        matricula: 'UDI-2022-0046',
         carrera: 'Ingeniería en Sistemas',
         semestre: 5,
         promedio: 8.5,
@@ -17,7 +17,7 @@ export const students: student[] = [
         id: 2,
         nombres: 'María',
         apellidos: 'Gómez Arteaga',
-        matricula: '202012346',
+        matricula: 'UDI-2024-0045',
         carrera: 'Medicina',
         semestre: 3,
         promedio: 9.0,
@@ -29,7 +29,7 @@ export const students: student[] = [
         id: 3,
         nombres: 'Carlos',
         apellidos: 'Ramírez Vaca',
-        matricula: '202012347',
+        matricula: 'UDI-2023-0044',
         carrera: 'Derecho',
         semestre: 7,
         promedio: 7.5,
@@ -41,7 +41,7 @@ export const students: student[] = [
         id: 4,
         nombres: 'Ana',
         apellidos: 'López Martínez',
-        matricula: '202012348',
+        matricula: 'UDI-2019-0041',
         carrera: 'Psicología',
         semestre: 6,
         promedio: 8.0,
@@ -53,7 +53,7 @@ export const students: student[] = [
         id: 5,
         nombres: 'José',
         apellidos: 'Hernández Torres',
-        matricula: '202012349',
+        matricula: 'UDI-2020-0040',
         carrera: 'Arquitectura',
         semestre: 4,
         promedio: 7.8,

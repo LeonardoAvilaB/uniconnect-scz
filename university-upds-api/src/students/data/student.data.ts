@@ -1,6 +1,6 @@
-import { Student } from '../interfaces/student.interface';
+import type { Student } from '../interfaces/student.interface';
 
-export const students: Student[] = [
+export const STUDENTS: Student[] = [
   {
     stuId: 1,
     stuCodigo: 'UPDS-2021-0001',

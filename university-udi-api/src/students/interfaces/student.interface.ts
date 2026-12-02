@@ -1,4 +1,4 @@
-export interface student {
+export interface Student {
     id: number;
     nombres: string;
     apellidos: string;
@@ -10,4 +10,4 @@ export interface student {
     email: string;
     estado: 'ACTIVO' | 'INACTIVO'| 'GRADUADO';
     
-}
+}   
