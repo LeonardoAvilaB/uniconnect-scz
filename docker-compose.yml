@@ -1,0 +1,16 @@
+services:
+  university-udi-db:
+    image: postgres:17
+    container_name: university-udi-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: university_udi
+      POSTGRES_PASSWORD: ${UNIVERSITY_UDI_DB_PASSWORD}
+      POSTGRES_DB: university_udi_db
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - university_udi_db_data:/var/lib/postgresql/data
+
+volumes:
+  university_udi_db_data:

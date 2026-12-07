@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type { Student } from './interfaces/student.interface';
 import { STUDENTS } from './data/student.data';
 
@@ -39,15 +43,34 @@ export class StudentsService {
   }
 
   findBySemester(semestre: number): Student[] {
+    if (semestre < 1 || semestre > 10) {
+      throw new BadRequestException('El semestre debe estar entre 1 y 10');
+    }
     return this.students.filter((item) => item.semestre === semestre);
   }
 
   // Compara sin importar mayúsculas ni tildes ("sistemas" = "Sistemas")
   findByCareer(carrera: string): Student[] {
-    return this.students.filter((item) =>
-      item.carrera.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .includes(carrera.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')),
+    const texto = carrera.trim();
+    if (texto.length < 3) {
+      throw new BadRequestException(
+        'La carrera debe tener al menos 3 caracteres',
+      );
+    }
+
+    const normalizar = (valor: string) =>
+      valor.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    const resultado = this.students.filter((item) =>
+      normalizar(item.carrera).includes(normalizar(texto)),
     );
+
+    if (resultado.length === 0) {
+      throw new NotFoundException(
+        `No se encontraron estudiantes en la carrera "${texto}"`,
+      );
+    }
+    return resultado;
   }
 
   findGraduated(): Student[] {
@@ -55,6 +78,9 @@ export class StudentsService {
   }
 
   findByMinAverage(promedio: number): Student[] {
+    if (promedio < 0 || promedio > 10) {
+      throw new BadRequestException('El promedio debe estar entre 0 y 10');
+    }
     return this.students.filter((item) => item.promedio >= promedio);
   }
 
