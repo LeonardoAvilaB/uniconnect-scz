@@ -1,13 +1,11 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import type { Student } from '../interfaces/student.interface';
 
-// PostgreSQL devuelve los DECIMAL como texto; esto los convierte a number
 const decimalANumero = {
   to: (valor: number) => valor,
   from: (valor: string | null) => (valor === null ? null : Number(valor)),
 };
 
-// Tabla "students" en la base de datos de la UDI
 @Entity({ name: 'students' })
 export class StudentEntity implements Student {
   @PrimaryGeneratedColumn()
@@ -28,7 +26,6 @@ export class StudentEntity implements Student {
   @Column({ type: 'int' })
   semestre!: number;
 
-  // Escala 0 - 10 (ej. 8.50)
   @Column({ type: 'decimal', precision: 4, scale: 2, transformer: decimalANumero })
   promedio!: number;
 
