@@ -13,22 +13,22 @@ export class StudentsController {
 
   @Get()
   findAll() {
-    return this.studentsService.findAll();
+    return this.studentsService.FindAll();
   }
 
   @Get('active')
   findActive() {
-    return this.studentsService.findActive();
+    return this.studentsService.FindActive();
   }
 
   @Get('document/:documento')
   findByDocument(@Param('documento') documento: string) {
-    return this.studentsService.findByDocument(documento);
+    return this.studentsService.FindByDocument(documento);
   }
 
   @Get('validate/:matricula')
-  validateEnrollment(@Param('matricula') matricula: string) {
-    return this.studentsService.validateEnrollment(matricula);
+  ValidateEnrollment(@Param('matricula') matricula: string) {
+    return this.studentsService.ValidateEnrollment(matricula);
   }
 
   // GET /api/students/graduated
@@ -63,6 +63,6 @@ export class StudentsController {
 
   @Get(':id')
   findById(@Param('id', ParseIntPipe) id: number) {
-    return this.studentsService.findById(id);
+    return this.studentsService.FindById(id);
   }
 }
