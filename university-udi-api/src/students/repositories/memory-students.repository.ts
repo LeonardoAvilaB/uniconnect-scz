@@ -4,6 +4,8 @@ import { STUDENTS } from '../data/student.data';
 import type { Student } from '../interfaces/student.interface';
 import type {
   AcademicStatistics,
+  StudentChanges,
+  StudentData,
   StudentsRepository,
 } from './student.repository.interface';
 
@@ -30,6 +32,10 @@ export class MemoryStudentRepository implements StudentsRepository {
     return (
       this.students.find((student) => student.matricula === matricula) ?? null
     );
+  }
+
+  async findByEmail(email: string) {
+    return this.students.find((student) => student.email === email) ?? null;
   }
 
   async findActive() {
@@ -74,5 +80,21 @@ export class MemoryStudentRepository implements StudentsRepository {
       promedioGeneral: Number(promedioGeneral.toFixed(2)),
       estudiantesPorCarrera: porCarrera,
     };
+  }
+
+  async create(data: StudentData) {
+    const id = this.students.reduce((max, s) => Math.max(max, s.id), 0) + 1;
+    const student: Student = { id, ...data };
+    this.students.push(student);
+    return student;
+  }
+
+  async update(id: number, changes: StudentChanges) {
+    const student = this.students.find((s) => s.id === id);
+    if (!student) {
+      return null;
+    }
+    Object.assign(student, changes);
+    return student;
   }
 }

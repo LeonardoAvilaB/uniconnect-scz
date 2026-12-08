@@ -5,6 +5,8 @@ import { ILike, MoreThanOrEqual, Repository } from 'typeorm';
 import { StudentEntity } from '../entities/student.entity';
 import type {
   AcademicStatistics,
+  StudentChanges,
+  StudentData,
   StudentsRepository,
 } from './student.repository.interface';
 
@@ -16,7 +18,7 @@ export class TypeOrmStudentRepository implements StudentsRepository {
   ) {}
 
   findAll() {
-    return this.repository.find();
+    return this.repository.find({ order: { id: 'ASC' } });
   }
 
   findById(id: number) {
@@ -29,6 +31,10 @@ export class TypeOrmStudentRepository implements StudentsRepository {
 
   findByEnrollment(matricula: string) {
     return this.repository.findOneBy({ matricula });
+  }
+
+  findByEmail(email: string) {
+    return this.repository.findOneBy({ email });
   }
 
   findActive() {
@@ -84,5 +90,14 @@ export class TypeOrmStudentRepository implements StudentsRepository {
       promedioGeneral: Number(Number(promedioRaw?.promedio ?? 0).toFixed(2)),
       estudiantesPorCarrera: porCarrera,
     };
+  }
+
+  create(data: StudentData) {
+    return this.repository.save(this.repository.create(data));
+  }
+
+  async update(id: number, changes: StudentChanges) {
+    await this.repository.update(id, changes);
+    return this.repository.findOneBy({ id });
   }
 }

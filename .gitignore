@@ -1,4 +1,4 @@
-﻿# Dependencias
+# Dependencias
 node_modules/
 
 # Compilados
@@ -16,3 +16,8 @@ coverage/
 .DS_Store
 Thumbs.db
 *.log
+
+# .NET
+bin/
+obj/
+appsettings.Development.json

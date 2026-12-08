@@ -1,0 +1,49 @@
+import {
+  IsEmail,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+
+export class UpdateStudentDto {
+  @IsString({ message: 'Los nombres deben ser texto' })
+  @IsNotEmpty({ message: 'Los nombres son obligatorios' })
+  @MaxLength(100, { message: 'Los nombres no pueden superar 100 caracteres' })
+  nombres: string;
+
+  @IsString({ message: 'Los apellidos deben ser texto' })
+  @IsNotEmpty({ message: 'Los apellidos son obligatorios' })
+  @MaxLength(100, { message: 'Los apellidos no pueden superar 100 caracteres' })
+  apellidos: string;
+
+  @IsString({ message: 'La carrera debe ser texto' })
+  @IsNotEmpty({ message: 'La carrera es obligatoria' })
+  @MaxLength(100, { message: 'La carrera no puede superar 100 caracteres' })
+  carrera: string;
+
+  @IsInt({ message: 'El semestre debe ser un número entero' })
+  @Min(1, { message: 'El semestre debe estar entre 1 y 10' })
+  @Max(10, { message: 'El semestre debe estar entre 1 y 10' })
+  semestre: number;
+
+  @IsNumber(
+    { maxDecimalPlaces: 2 },
+    { message: 'El promedio debe ser un número con máximo 2 decimales' },
+  )
+  @Min(0, { message: 'El promedio debe estar entre 0 y 10' })
+  @Max(10, { message: 'El promedio debe estar entre 0 y 10' })
+  promedio: number;
+
+  @Matches(/^\d{5,15}$/, {
+    message: 'El documento debe tener entre 5 y 15 dígitos',
+  })
+  documento: string;
+
+  @IsEmail({}, { message: 'El email no tiene un formato válido' })
+  email: string;
+}

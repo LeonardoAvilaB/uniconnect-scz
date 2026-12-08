@@ -1,12 +1,22 @@
 import {
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 
 import { STUDENTS_REPOSITORY } from './repositories/student.repository.interface';
-import type { StudentsRepository } from './repositories/student.repository.interface';
+import type {
+  StudentChanges,
+  StudentsRepository,
+} from './repositories/student.repository.interface';
+import type { Student } from './interfaces/student.interface';
+import { CreateStudentDto } from './dto/create-student.dto';
+import { UpdateStudentDto } from './dto/update-student.dto';
+import { PatchStudentDto } from './dto/patch-student.dto';
+
+type Estado = Student['estado'];
 
 @Injectable()
 export class StudentsService {
@@ -84,5 +94,136 @@ export class StudentsService {
 
   getStatistics() {
     return this.repository.getStatistics();
+  }
+
+  async create(dto: CreateStudentDto) {
+    await this.ensureUnique({
+      matricula: dto.matricula,
+      documento: dto.documento,
+      email: dto.email,
+    });
+
+    return this.repository.create({
+      nombres: dto.nombres,
+      apellidos: dto.apellidos,
+      matricula: dto.matricula,
+      carrera: dto.carrera,
+      semestre: dto.semestre,
+      promedio: dto.promedio,
+      documento: dto.documento,
+      email: dto.email,
+      estado: dto.estado ?? 'ACTIVO',
+    });
+  }
+
+  async update(id: number, dto: UpdateStudentDto) {
+    await this.FindById(id);
+    await this.ensureUnique({ documento: dto.documento, email: dto.email }, id);
+
+    return this.save(id, {
+      nombres: dto.nombres,
+      apellidos: dto.apellidos,
+      carrera: dto.carrera,
+      semestre: dto.semestre,
+      promedio: dto.promedio,
+      documento: dto.documento,
+      email: dto.email,
+    });
+  }
+
+  async patch(id: number, dto: PatchStudentDto) {
+    const changes: StudentChanges = Object.fromEntries(
+      Object.entries(dto).filter(([, valor]) => valor !== undefined),
+    );
+
+    if (Object.keys(changes).length === 0) {
+      throw new BadRequestException(
+        'Debe enviar al menos un campo para actualizar',
+      );
+    }
+
+    await this.FindById(id);
+    await this.ensureUnique(
+      { documento: changes.documento, email: changes.email },
+      id,
+    );
+
+    return this.save(id, changes);
+  }
+
+  async changeStatus(id: number, estado: Estado) {
+    const student = await this.FindById(id);
+    this.validateTransition(student.estado, estado);
+    return this.save(id, { estado });
+  }
+
+  async remove(id: number) {
+    const student = await this.changeStatus(id, 'INACTIVO');
+    return {
+      message: 'Estudiante dado de baja (estado INACTIVO)',
+      student,
+    };
+  }
+
+  private async save(id: number, changes: StudentChanges) {
+    const student = await this.repository.update(id, changes);
+    if (!student) {
+      throw new NotFoundException('Estudiante no encontrado');
+    }
+    return student;
+  }
+
+  private validateTransition(actual: Estado, nuevo: Estado) {
+    if (actual === nuevo) {
+      throw new BadRequestException(
+        `El estudiante ya se encuentra en estado ${nuevo}`,
+      );
+    }
+    if (actual === 'GRADUADO') {
+      throw new BadRequestException(
+        'Un estudiante GRADUADO no puede cambiar de estado',
+      );
+    }
+    if (actual === 'INACTIVO' && nuevo === 'GRADUADO') {
+      throw new BadRequestException(
+        'Un estudiante INACTIVO no puede graduarse; primero debe reactivarse',
+      );
+    }
+  }
+
+  private async ensureUnique(
+    valores: { matricula?: string; documento?: string; email?: string },
+    excluirId?: number,
+  ) {
+    if (valores.matricula) {
+      const existente = await this.repository.findByEnrollment(
+        valores.matricula,
+      );
+      if (existente && existente.id !== excluirId) {
+        throw new ConflictException(
+          `Ya existe un estudiante con la matrícula ${valores.matricula}`,
+        );
+      }
+    }
+
+    if (valores.documento) {
+      const existentes = await this.repository.findByDocument(
+        valores.documento,
+      );
+      if (existentes.some((s) => s.id !== excluirId)) {
+        throw new ConflictException(
+          `Ya existe un estudiante con el documento ${valores.documento}`,
+        );
+      }
+    }
+
+    if (valores.email) {
+      const existente = await this.repository.findByEmail(valores.email);
+      if (existente && existente.id !== excluirId) {
+        throw new ConflictException(
+          `Ya existe un estudiante con el email ${valores.email}`,
+        );
+      }
+    }
   }
 }
