@@ -36,6 +36,15 @@ class EloquentStudentRepository implements StudentRepositoryInterface
         return Student::query()->where('is_active', true)->get()->toArray();
     }
 
+    public function findByStatus(bool $isActive, bool $isGraduated): array
+    {
+        return Student::query()
+            ->where('is_active', $isActive)
+            ->where('is_graduated', $isGraduated)
+            ->get()
+            ->toArray();
+    }
+
     public function findBySemester(int $semester): array
     {
         return Student::query()->where('current_semester', $semester)->get()->toArray();

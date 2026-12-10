@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ChangeStatusRequest;
 use App\Http\Requests\PatchStudentRequest;
 use App\Http\Requests\StoreStudentRequest;
+use App\Http\Requests\UpdateSemesterRequest;
 use App\Http\Requests\UpdateStudentRequest;
 use App\Services\StudentService;
 use Illuminate\Http\JsonResponse;
@@ -24,6 +25,11 @@ class StudentController extends Controller
     public function findActive(): JsonResponse
     {
         return response()->json($this->studentService->findActive());
+    }
+
+    public function findByStatus(string $status): JsonResponse
+    {
+        return response()->json($this->studentService->findByStatus($status));
     }
 
     public function findByDocument(string $nationalId): JsonResponse
@@ -84,6 +90,13 @@ class StudentController extends Controller
     public function changeStatus(ChangeStatusRequest $request, string $id): JsonResponse
     {
         return response()->json($this->studentService->changeStatus($id, $request->validated('status')));
+    }
+
+    public function updateSemester(UpdateSemesterRequest $request, string $id): JsonResponse
+    {
+        return response()->json(
+            $this->studentService->updateSemester($id, (int) $request->validated('current_semester'))
+        );
     }
 
     public function destroy(string $id): JsonResponse

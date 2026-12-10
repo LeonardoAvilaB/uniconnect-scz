@@ -26,6 +26,9 @@ public class EfStudentsRepository(UpdsDbContext context) : IStudentsRepository
     public Task<List<Student>> FindActiveAsync() =>
         context.Estudiantes.AsNoTracking().Where(s => s.StuEstado == "A").ToListAsync();
 
+    public Task<List<Student>> FindByStatusAsync(string estado) =>
+        context.Estudiantes.AsNoTracking().Where(s => s.StuEstado == estado).ToListAsync();
+
     public Task<List<Student>> FindBySemesterAsync(int semestre) =>
         context.Estudiantes.AsNoTracking().Where(s => s.StuSemestre == semestre).ToListAsync();
 

@@ -38,11 +38,14 @@ if (usaMemoria)
 else
 {
     builder.Services.AddDbContext<UpdsDbContext>(options =>
-        options.UseSqlServer(builder.Configuration.GetConnectionString("UpdsDb")));
+        options.UseSqlServer(
+            builder.Configuration.GetConnectionString("UpdsDb"),
+            sql => sql.EnableRetryOnFailure()));
     builder.Services.AddScoped<IStudentsRepository, EfStudentsRepository>();
 }
 
 builder.Services.AddScoped<StudentsService>();
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
@@ -60,6 +63,14 @@ if (!usaMemoria)
 }
 
 app.UseMiddleware<ApiExceptionMiddleware>();
+
+app.MapOpenApi();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/openapi/v1.json", "University UPDS API");
+    options.RoutePrefix = "docs";
+});
+
 app.MapControllers();
 
 app.Run();

@@ -10,6 +10,7 @@ public interface IStudentsRepository
     Task<Student?> FindByEnrollmentAsync(string codigo);
     Task<Student?> FindByEmailAsync(string correo);
     Task<List<Student>> FindActiveAsync();
+    Task<List<Student>> FindByStatusAsync(string estado);
     Task<List<Student>> FindBySemesterAsync(int semestre);
     Task<List<Student>> FindByCareerAsync(string carrera);
     Task<List<Student>> FindGraduatedAsync();

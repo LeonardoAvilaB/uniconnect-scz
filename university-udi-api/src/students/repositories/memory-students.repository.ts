@@ -42,6 +42,10 @@ export class MemoryStudentRepository implements StudentsRepository {
     return this.students.filter((student) => student.estado === 'ACTIVO');
   }
 
+  async findByStatus(estado: Student['estado']) {
+    return this.students.filter((student) => student.estado === estado);
+  }
+
   async findBySemester(semestre: number) {
     return this.students.filter((student) => student.semestre === semestre);
   }

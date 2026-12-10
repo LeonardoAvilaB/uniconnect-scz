@@ -16,6 +16,8 @@ interface StudentRepositoryInterface
 
     public function findActive(): array;
 
+    public function findByStatus(bool $isActive, bool $isGraduated): array;
+
     public function findBySemester(int $semester): array;
 
     public function findByCareer(string $program): array;

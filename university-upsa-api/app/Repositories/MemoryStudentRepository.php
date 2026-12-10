@@ -44,6 +44,13 @@ class MemoryStudentRepository implements StudentRepositoryInterface
         return $this->where(fn (array $s) => $s['is_active']);
     }
 
+    public function findByStatus(bool $isActive, bool $isGraduated): array
+    {
+        return $this->where(
+            fn (array $s) => $s['is_active'] === $isActive && $s['is_graduated'] === $isGraduated
+        );
+    }
+
     public function findBySemester(int $semester): array
     {
         return $this->where(fn (array $s) => $s['current_semester'] === $semester);

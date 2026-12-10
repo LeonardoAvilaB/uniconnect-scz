@@ -24,6 +24,18 @@ services:
     volumes:
       - university_upds_db_data:/var/opt/mssql
 
+  university-upds-api:
+    build: ./university-upds-api
+    container_name: university-upds-api
+    restart: unless-stopped
+    depends_on:
+      - university-upds-db
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__UpdsDb: "Server=university-upds-db,1433;Database=university_upds_db;User Id=sa;Password=${UNIVERSITY_UPDS_DB_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+    ports:
+      - "127.0.0.1:3002:8080"
+
   university-upsa-db:
     image: mysql:8.4
     container_name: university-upsa-db

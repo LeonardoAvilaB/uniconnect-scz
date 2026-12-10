@@ -18,6 +18,8 @@ import { PatchStudentDto } from './dto/patch-student.dto';
 
 type Estado = Student['estado'];
 
+const ESTADOS: Estado[] = ['ACTIVO', 'INACTIVO', 'GRADUADO'];
+
 @Injectable()
 export class StudentsService {
   constructor(
@@ -43,6 +45,16 @@ export class StudentsService {
 
   FindActive() {
     return this.repository.findActive();
+  }
+
+  findByStatus(estado: string) {
+    const valor = estado.trim().toUpperCase() as Estado;
+    if (!ESTADOS.includes(valor)) {
+      throw new BadRequestException(
+        'El estado debe ser ACTIVO, INACTIVO o GRADUADO',
+      );
+    }
+    return this.repository.findByStatus(valor);
   }
 
   async ValidateEnrollment(matricula: string) {
@@ -155,6 +167,21 @@ export class StudentsService {
     const student = await this.FindById(id);
     this.validateTransition(student.estado, estado);
     return this.save(id, { estado });
+  }
+
+  async updateSemester(id: number, semestre: number) {
+    const student = await this.FindById(id);
+    if (student.estado !== 'ACTIVO') {
+      throw new BadRequestException(
+        `No se puede cambiar el semestre de un estudiante ${student.estado}`,
+      );
+    }
+    if (student.semestre === semestre) {
+      throw new BadRequestException(
+        `El estudiante ya se encuentra en el semestre ${semestre}`,
+      );
+    }
+    return this.save(id, { semestre });
   }
 
   async remove(id: number) {

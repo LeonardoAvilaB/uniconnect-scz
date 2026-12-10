@@ -16,6 +16,10 @@ public class StudentsController(StudentsService studentsService) : ControllerBas
     public async Task<IActionResult> FindActive() =>
         Ok(await studentsService.FindActiveAsync());
 
+    [HttpGet("status/{estado}")]
+    public async Task<IActionResult> FindByStatus(string estado) =>
+        Ok(await studentsService.FindByStatusAsync(estado));
+
     [HttpGet("document/{ci}")]
     public async Task<IActionResult> FindByDocument(string ci) =>
         Ok(await studentsService.FindByDocumentAsync(ci));
@@ -62,6 +66,10 @@ public class StudentsController(StudentsService studentsService) : ControllerBas
     [HttpPatch("{id}/status")]
     public async Task<IActionResult> ChangeStatus(int id, [FromBody] ChangeStatusRequest request) =>
         Ok(await studentsService.ChangeStatusAsync(id, request.StuEstado!));
+
+    [HttpPatch("{id}/semester")]
+    public async Task<IActionResult> UpdateSemester(int id, [FromBody] UpdateSemesterRequest request) =>
+        Ok(await studentsService.UpdateSemesterAsync(id, request.StuSemestre!.Value));
 
     [HttpPatch("{id}")]
     public async Task<IActionResult> Patch(int id, [FromBody] PatchStudentRequest request) =>

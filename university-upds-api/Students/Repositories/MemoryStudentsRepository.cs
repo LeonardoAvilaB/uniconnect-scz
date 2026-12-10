@@ -27,6 +27,9 @@ public class MemoryStudentsRepository : IStudentsRepository
     public Task<List<Student>> FindActiveAsync() =>
         Task.FromResult(_students.Where(s => s.StuEstado == "A").ToList());
 
+    public Task<List<Student>> FindByStatusAsync(string estado) =>
+        Task.FromResult(_students.Where(s => s.StuEstado == estado).ToList());
+
     public Task<List<Student>> FindBySemesterAsync(int semestre) =>
         Task.FromResult(_students.Where(s => s.StuSemestre == semestre).ToList());
 

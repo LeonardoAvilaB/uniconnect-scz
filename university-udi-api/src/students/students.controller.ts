@@ -10,12 +10,15 @@ import {
   Post,
   Put,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { StudentsService } from './students.service';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
 import { PatchStudentDto } from './dto/patch-student.dto';
 import { ChangeStatusDto } from './dto/change-status.dto';
+import { UpdateSemesterDto } from './dto/update-semester.dto';
 
+@ApiTags('students')
 @Controller('students') // Permite recibir solicitudes HTTP en la ruta /students
 export class StudentsController {
   constructor(private readonly studentsService: StudentsService) {}
@@ -28,6 +31,11 @@ export class StudentsController {
   @Get('active')
   findActive() {
     return this.studentsService.FindActive();
+  }
+
+  @Get('status/:estado')
+  findByStatus(@Param('estado') estado: string) {
+    return this.studentsService.findByStatus(estado);
   }
 
   @Get('document/:documento')
@@ -86,6 +94,14 @@ export class StudentsController {
     @Body() dto: ChangeStatusDto,
   ) {
     return this.studentsService.changeStatus(id, dto.estado);
+  }
+
+  @Patch(':id/semester')
+  updateSemester(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateSemesterDto,
+  ) {
+    return this.studentsService.updateSemester(id, dto.semestre);
   }
 
   @Patch(':id')

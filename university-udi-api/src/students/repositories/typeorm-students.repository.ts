@@ -41,6 +41,10 @@ export class TypeOrmStudentRepository implements StudentsRepository {
     return this.repository.findBy({ estado: 'ACTIVO' });
   }
 
+  findByStatus(estado: StudentEntity['estado']) {
+    return this.repository.findBy({ estado });
+  }
+
   findBySemester(semestre: number) {
     return this.repository.findBy({ semestre });
   }

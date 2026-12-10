@@ -40,6 +40,18 @@ class StudentService
         return $this->repository->findActive();
     }
 
+    public function findByStatus(string $status): array
+    {
+        $value = strtolower(trim($status));
+        if (! array_key_exists($value, self::STATUS_FLAGS)) {
+            throw new BadRequestHttpException('The status must be active, inactive or graduated');
+        }
+
+        $flags = self::STATUS_FLAGS[$value];
+
+        return $this->repository->findByStatus($flags['is_active'], $flags['is_graduated']);
+    }
+
     public function validateEnrollment(string $studentId): array
     {
         $student = $this->repository->findByEnrollment($studentId)
@@ -157,6 +169,21 @@ class StudentService
         }
 
         return $this->save($id, self::STATUS_FLAGS[$status]);
+    }
+
+    public function updateSemester(string $id, int $semester): array
+    {
+        $student = $this->findById($id);
+        $status = $this->statusOf($student);
+
+        if ($status !== 'active') {
+            throw new BadRequestHttpException("Cannot change the semester of a {$status} student");
+        }
+        if ((int) $student['current_semester'] === $semester) {
+            throw new BadRequestHttpException("The student is already in semester {$semester}");
+        }
+
+        return $this->save($id, ['current_semester' => $semester]);
     }
 
     public function remove(string $id): array

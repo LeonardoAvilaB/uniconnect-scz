@@ -24,6 +24,16 @@ public class StudentsService(IStudentsRepository repository)
 
     public Task<List<Student>> FindActiveAsync() => repository.FindActiveAsync();
 
+    public Task<List<Student>> FindByStatusAsync(string estado)
+    {
+        var valor = estado.Trim().ToUpperInvariant();
+        if (!NombresEstado.ContainsKey(valor))
+        {
+            throw new BadRequestException("El estado debe ser A, I o G");
+        }
+        return repository.FindByStatusAsync(valor);
+    }
+
     public async Task<object> ValidateEnrollmentAsync(string codigo)
     {
         var student = await repository.FindByEnrollmentAsync(codigo)
@@ -158,6 +168,21 @@ public class StudentsService(IStudentsRepository repository)
         var student = await FindByIdAsync(id);
         ValidateTransition(student.StuEstado, estado);
         student.StuEstado = estado;
+        return await SaveAsync(student);
+    }
+
+    public async Task<Student> UpdateSemesterAsync(int id, int semestre)
+    {
+        var student = await FindByIdAsync(id);
+        if (student.StuEstado != "A")
+        {
+            throw new BadRequestException($"No se puede cambiar el semestre de un estudiante {NombresEstado[student.StuEstado]}");
+        }
+        if (student.StuSemestre == semestre)
+        {
+            throw new BadRequestException($"El estudiante ya se encuentra en el semestre {semestre}");
+        }
+        student.StuSemestre = semestre;
         return await SaveAsync(student);
     }
 

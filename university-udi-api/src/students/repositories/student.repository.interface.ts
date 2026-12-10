@@ -22,6 +22,7 @@ export interface StudentsRepository {
   findByEnrollment(matricula: string): Promise<Student | null>;
   findByEmail(email: string): Promise<Student | null>;
   findActive(): Promise<Student[]>;
+  findByStatus(estado: Student['estado']): Promise<Student[]>;
 
   findBySemester(semestre: number): Promise<Student[]>;
   findByCareer(carrera: string): Promise<Student[]>;
