@@ -20,6 +20,8 @@ async function bootstrap() {
     .setDescription('Servicio académico de la Universidad UDI para UniConnect SCZ')
     .setVersion('1.0')
     .addTag('students')
+    .addApiKey({ type: 'apiKey', name: 'x-api-key', in: 'header' }, 'api-key')
+    .addSecurityRequirements('api-key')
     .build();
   SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config));
 

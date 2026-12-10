@@ -33,6 +33,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__UpdsDb: "Server=university-upds-db,1433;Database=university_upds_db;User Id=sa;Password=${UNIVERSITY_UPDS_DB_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+      Security__ApiKey: ${UNIVERSITY_UPDS_API_KEY}
     ports:
       - "127.0.0.1:3002:8080"
 

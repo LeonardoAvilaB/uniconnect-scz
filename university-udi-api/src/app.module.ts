@@ -3,9 +3,11 @@ import {
   ConfigModule,
   ConfigService,
 } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { ApiKeyGuard } from './common/guards/api-key.guard';
 import { StudentsModule } from './students/students.module';
 
 @Module({
@@ -29,6 +31,6 @@ import { StudentsModule } from './students/students.module';
     StudentsModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, { provide: APP_GUARD, useClass: ApiKeyGuard }],
 })
 export class AppModule {}

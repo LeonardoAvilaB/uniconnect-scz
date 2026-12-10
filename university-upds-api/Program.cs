@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using UniversityUpds.Api.Common;
 using UniversityUpds.Api.Students.Data;
 using UniversityUpds.Api.Students.Repositories;
@@ -45,7 +46,28 @@ else
 }
 
 builder.Services.AddScoped<StudentsService>();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    {
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        document.Components.SecuritySchemes["ApiKey"] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.ApiKey,
+            In = ParameterLocation.Header,
+            Name = "x-api-key",
+        };
+
+        document.Security ??= [];
+        document.Security.Add(new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("ApiKey", document)] = [],
+        });
+
+        return Task.CompletedTask;
+    });
+});
 
 var app = builder.Build();
 
@@ -63,6 +85,7 @@ if (!usaMemoria)
 }
 
 app.UseMiddleware<ApiExceptionMiddleware>();
+app.UseMiddleware<ApiKeyMiddleware>();
 
 app.MapOpenApi();
 app.UseSwaggerUI(options =>
