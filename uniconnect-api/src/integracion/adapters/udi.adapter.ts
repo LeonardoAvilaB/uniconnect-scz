@@ -98,7 +98,7 @@ export class UdiAdapter implements ProveedorUniversitario {
       activos: dato?.activos ?? 0,
       inactivos: dato?.inactivos ?? 0,
       graduados: dato?.graduados ?? 0,
-      promedioGeneral: this.escalar(dato?.promedioGeneral ?? 0),
+      promedioGeneral: this.redondear(dato?.promedioGeneral ?? 0),
       porCarrera: dato?.estudiantesPorCarrera ?? {},
     };
   }
@@ -110,7 +110,7 @@ export class UdiAdapter implements ProveedorUniversitario {
       nombreCompleto: `${estudiante.nombres} ${estudiante.apellidos}`.trim(),
       carrera: estudiante.carrera,
       semestre: Number(estudiante.semestre),
-      promedio: this.escalar(estudiante.promedio),
+      promedio: this.redondear(estudiante.promedio),
       documento: estudiante.documento,
       email: estudiante.email,
       estado: estudiante.estado,
@@ -118,7 +118,7 @@ export class UdiAdapter implements ProveedorUniversitario {
     };
   }
 
-  private escalar(promedio: number): number {
-    return Math.round(Number(promedio) * 10 * 100) / 100;
+  private redondear(promedio: number): number {
+    return Math.round(Number(promedio) * 100) / 100;
   }
 }

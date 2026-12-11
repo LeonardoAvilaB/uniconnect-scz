@@ -98,8 +98,8 @@ export class StudentsService {
   }
 
   findByMinAverage(promedio: number) {
-    if (promedio < 0 || promedio > 10) {
-      throw new BadRequestException('El promedio debe estar entre 0 y 10');
+    if (promedio < 0 || promedio > 100) {
+      throw new BadRequestException('El promedio debe estar entre 0 y 100');
     }
     return this.repository.findByMinAverage(promedio);
   }

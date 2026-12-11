@@ -8,6 +8,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ApiKeyGuard } from './common/guards/api-key.guard';
+import { InternshipsModule } from './internships/internships.module';
 import { StudentsModule } from './students/students.module';
 
 @Module({
@@ -29,6 +30,7 @@ import { StudentsModule } from './students/students.module';
       }),
     }),
     StudentsModule,
+    InternshipsModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ApiKeyGuard }],

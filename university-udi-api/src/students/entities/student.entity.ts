@@ -26,7 +26,7 @@ export class StudentEntity implements Student {
   @Column({ type: 'int' })
   semestre!: number;
 
-  @Column({ type: 'decimal', precision: 4, scale: 2, transformer: decimalANumero })
+  @Column({ type: 'decimal', precision: 5, scale: 2, transformer: decimalANumero })
   promedio!: number;
 
   @Column({ type: 'varchar', length: 20, unique: true })
