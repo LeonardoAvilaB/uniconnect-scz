@@ -40,7 +40,7 @@ export class InternshipsService {
     const estudiante = await this.studentsService.FindByEnrollment(matricula);
     return this.repository.findByMatricula(estudiante.matricula);
   }
-
+  
   async create(dto: CreateInternshipDto) {
     const estudiante = await this.studentsService.FindByEnrollment(dto.matricula);
     this.validarRequisitos(estudiante);
