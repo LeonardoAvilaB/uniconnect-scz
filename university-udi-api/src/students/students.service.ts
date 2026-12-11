@@ -39,6 +39,16 @@ export class StudentsService {
     return student;
   }
 
+  async FindByEnrollment(matricula: string) {
+    const student = await this.repository.findByEnrollment(matricula);
+    if (!student) {
+      throw new NotFoundException(
+        `No existe un estudiante con la matrícula ${matricula}`,
+      );
+    }
+    return student;
+  }
+
   FindByDocument(documento: string) {
     return this.repository.findByDocument(documento);
   }

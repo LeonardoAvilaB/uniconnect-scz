@@ -2,23 +2,15 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  Index,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import {
-  ESTADOS_SOLICITUD,
-  MODALIDADES,
-  type EstadoSolicitud,
-  type InternshipApplicationData,
-  type Modalidad,
-} from '../interfaces/internship-application.interface';
+import type { InternshipApplicationData } from '../interfaces/internship-application.interface';
 
 @Entity({ name: 'internship_applications' })
 export class InternshipApplication implements InternshipApplicationData {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Index()
   @Column({ type: 'varchar', length: 20 })
   matricula!: string;
 
@@ -31,11 +23,11 @@ export class InternshipApplication implements InternshipApplicationData {
   @Column({ type: 'int' })
   horas!: number;
 
-  @Column({ type: 'enum', enum: MODALIDADES })
-  modalidad!: Modalidad;
+  @Column({ type: 'varchar', length: 10 })
+  modalidad!: 'PRESENCIAL' | 'REMOTA' | 'HIBRIDA';
 
-  @Column({ type: 'enum', enum: ESTADOS_SOLICITUD, default: 'PENDIENTE' })
-  estado!: EstadoSolicitud;
+  @Column({ type: 'varchar', length: 10, default: 'PENDIENTE' })
+  estado!: 'PENDIENTE' | 'APROBADA' | 'RECHAZADA';
 
   @CreateDateColumn({ name: 'fecha_solicitud', type: 'timestamptz' })
   fechaSolicitud!: Date;

@@ -17,5 +17,6 @@ import { TypeOrmStudentRepository } from './repositories/typeorm-students.reposi
       useClass: TypeOrmStudentRepository,
     },
   ],
+  exports: [StudentsService],
 })
 export class StudentsModule {}
