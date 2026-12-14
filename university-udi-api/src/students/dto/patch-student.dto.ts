@@ -41,8 +41,8 @@ export class PatchStudentDto {
     { maxDecimalPlaces: 2 },
     { message: 'El promedio debe ser un número con máximo 2 decimales' },
   )
-  @Min(0, { message: 'El promedio debe estar entre 0 y 10' })
-  @Max(10, { message: 'El promedio debe estar entre 0 y 10' })
+  @Min(0, { message: 'El promedio debe estar entre 0 y 100' })
+  @Max(100, { message: 'El promedio debe estar entre 0 y 100' })
   promedio?: number;
 
   @IsOptional()

@@ -11,18 +11,13 @@ async function seed() {
   });
   const repository = app.get(DataSource).getRepository(StudentEntity);
 
+  const estudiantes = STUDENTS.map(({ id: _id, ...datos }) => datos);
+  await repository.upsert(estudiantes, ['matricula']);
+
   const total = await repository.count();
-  if (total > 0) {
-    console.log(
-      `La tabla students ya tiene ${total} registros. No se insertó nada.`,
-    );
-  } else {
-    const estudiantes = STUDENTS.map(({ id: _id, ...datos }) =>
-      repository.create(datos),
-    );
-    await repository.save(estudiantes);
-    console.log(`Se insertaron ${estudiantes.length} estudiantes en la UDI.`);
-  }
+  console.log(
+    `Se registraron o actualizaron ${estudiantes.length} estudiantes. Total en la tabla students: ${total}.`,
+  );
 
   await app.close();
 }

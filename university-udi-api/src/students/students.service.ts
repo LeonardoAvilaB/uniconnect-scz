@@ -39,6 +39,16 @@ export class StudentsService {
     return student;
   }
 
+  async FindByEnrollment(matricula: string) {
+    const student = await this.repository.findByEnrollment(matricula);
+    if (!student) {
+      throw new NotFoundException(
+        `No existe un estudiante con la matrícula ${matricula}`,
+      );
+    }
+    return student;
+  }
+
   FindByDocument(documento: string) {
     return this.repository.findByDocument(documento);
   }
@@ -98,8 +108,8 @@ export class StudentsService {
   }
 
   findByMinAverage(promedio: number) {
-    if (promedio < 0 || promedio > 10) {
-      throw new BadRequestException('El promedio debe estar entre 0 y 10');
+    if (promedio < 0 || promedio > 100) {
+      throw new BadRequestException('El promedio debe estar entre 0 y 100');
     }
     return this.repository.findByMinAverage(promedio);
   }
