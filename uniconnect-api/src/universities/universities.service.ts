@@ -8,11 +8,11 @@ import {
   UNIVERSIDADES,
   type EstadisticaUniversidad,
   type Universidad,
-} from './interfaces/estudiante-unificado.interface';
+} from './interfaces/academic-record.interface';
 import {
-  PROVEEDORES_UNIVERSITARIOS,
-  type ProveedorUniversitario,
-} from './interfaces/proveedor-universitario.interface';
+  UNIVERSITY_PROVIDERS,
+  type UniversityProvider,
+} from './interfaces/university-provider.interface';
 
 interface ConsultaUniversidad<T> {
   universidad: Universidad;
@@ -20,12 +20,12 @@ interface ConsultaUniversidad<T> {
 }
 
 @Injectable()
-export class IntegracionService {
-  private readonly proveedores: Map<Universidad, ProveedorUniversitario>;
+export class UniversitiesService {
+  private readonly proveedores: Map<Universidad, UniversityProvider>;
 
   constructor(
-    @Inject(PROVEEDORES_UNIVERSITARIOS)
-    proveedores: ProveedorUniversitario[],
+    @Inject(UNIVERSITY_PROVIDERS)
+    proveedores: UniversityProvider[],
   ) {
     this.proveedores = new Map(
       proveedores.map((proveedor) => [proveedor.universidad, proveedor]),
@@ -135,7 +135,7 @@ export class IntegracionService {
     );
   }
 
-  private obtenerProveedor(universidad: string): ProveedorUniversitario {
+  private obtenerProveedor(universidad: string): UniversityProvider {
     const proveedor = this.proveedores.get(universidad.toUpperCase() as Universidad);
     if (!proveedor) {
       throw new BadRequestException(
@@ -146,7 +146,7 @@ export class IntegracionService {
   }
 
   private async consultarTodas<T>(
-    operacion: (proveedor: ProveedorUniversitario) => Promise<T>,
+    operacion: (proveedor: UniversityProvider) => Promise<T>,
   ): Promise<ConsultaUniversidad<T>[]> {
     const proveedores = [...this.proveedores.values()];
     const resultados = await Promise.allSettled(proveedores.map(operacion));

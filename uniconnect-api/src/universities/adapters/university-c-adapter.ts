@@ -4,10 +4,10 @@ import { HttpUniversidadClient } from '../http/http-universidad.client';
 import type {
   EstadisticaUniversidad,
   EstadoAcademico,
-  EstudianteUnificado,
+  AcademicRecord,
   ValidacionUnificada,
-} from '../interfaces/estudiante-unificado.interface';
-import type { ProveedorUniversitario } from '../interfaces/proveedor-universitario.interface';
+} from '../interfaces/academic-record.interface';
+import type { UniversityProvider } from '../interfaces/university-provider.interface';
 
 interface EstudianteUpsa {
   student_id: string;
@@ -39,7 +39,7 @@ interface EstadisticasUpsa {
 }
 
 @Injectable()
-export class UpsaAdapter implements ProveedorUniversitario {
+export class UniversityCAdapter implements UniversityProvider {
   readonly universidad = 'UPSA' as const;
   private readonly baseUrl: string;
 
@@ -50,12 +50,12 @@ export class UpsaAdapter implements ProveedorUniversitario {
     this.baseUrl = `${config.getOrThrow<string>('UPSA_API_URL')}/students`;
   }
 
-  async listarEstudiantes(): Promise<EstudianteUnificado[]> {
+  async listarEstudiantes(): Promise<AcademicRecord[]> {
     const datos = await this.http.get<EstudianteUpsa[]>(this.universidad, this.baseUrl);
     return (datos ?? []).map((estudiante) => this.convertir(estudiante));
   }
 
-  async buscarPorCodigo(codigo: string): Promise<EstudianteUnificado | null> {
+  async buscarPorCodigo(codigo: string): Promise<AcademicRecord | null> {
     const dato = await this.http.get<EstudianteUpsa>(
       this.universidad,
       `${this.baseUrl}/${encodeURIComponent(codigo)}`,
@@ -63,7 +63,7 @@ export class UpsaAdapter implements ProveedorUniversitario {
     return dato ? this.convertir(dato) : null;
   }
 
-  async buscarPorDocumento(documento: string): Promise<EstudianteUnificado[]> {
+  async buscarPorDocumento(documento: string): Promise<AcademicRecord[]> {
     const datos = await this.http.get<EstudianteUpsa[]>(
       this.universidad,
       `${this.baseUrl}/document/${encodeURIComponent(documento)}`,
@@ -103,7 +103,7 @@ export class UpsaAdapter implements ProveedorUniversitario {
     };
   }
 
-  private convertir(estudiante: EstudianteUpsa): EstudianteUnificado {
+  private convertir(estudiante: EstudianteUpsa): AcademicRecord {
     return {
       codRegistro: estudiante.student_id,
       universidad: this.universidad,

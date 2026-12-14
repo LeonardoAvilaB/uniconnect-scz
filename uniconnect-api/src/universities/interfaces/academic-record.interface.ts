@@ -4,7 +4,7 @@ export type Universidad = (typeof UNIVERSIDADES)[number];
 
 export type EstadoAcademico = 'ACTIVO' | 'INACTIVO' | 'GRADUADO';
 
-export interface EstudianteUnificado {
+export interface AcademicRecord {
   codRegistro: string;
   universidad: Universidad;
   nombreCompleto: string;

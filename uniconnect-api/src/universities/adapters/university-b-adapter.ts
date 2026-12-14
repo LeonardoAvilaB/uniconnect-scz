@@ -4,10 +4,10 @@ import { HttpUniversidadClient } from '../http/http-universidad.client';
 import type {
   EstadisticaUniversidad,
   EstadoAcademico,
-  EstudianteUnificado,
+  AcademicRecord,
   ValidacionUnificada,
-} from '../interfaces/estudiante-unificado.interface';
-import type { ProveedorUniversitario } from '../interfaces/proveedor-universitario.interface';
+} from '../interfaces/academic-record.interface';
+import type { UniversityProvider } from '../interfaces/university-provider.interface';
 
 type EstadoUpds = 'A' | 'I' | 'G';
 
@@ -48,7 +48,7 @@ const ESTADOS: Record<EstadoUpds, EstadoAcademico> = {
 };
 
 @Injectable()
-export class UpdsAdapter implements ProveedorUniversitario {
+export class UniversityBAdapter implements UniversityProvider {
   readonly universidad = 'UPDS' as const;
   private readonly baseUrl: string;
 
@@ -59,12 +59,12 @@ export class UpdsAdapter implements ProveedorUniversitario {
     this.baseUrl = `${config.getOrThrow<string>('UPDS_API_URL')}/students`;
   }
 
-  async listarEstudiantes(): Promise<EstudianteUnificado[]> {
+  async listarEstudiantes(): Promise<AcademicRecord[]> {
     const datos = await this.http.get<EstudianteUpds[]>(this.universidad, this.baseUrl);
     return (datos ?? []).map((estudiante) => this.convertir(estudiante));
   }
 
-  async buscarPorCodigo(codigo: string): Promise<EstudianteUnificado | null> {
+  async buscarPorCodigo(codigo: string): Promise<AcademicRecord | null> {
     const estudiantes = await this.listarEstudiantes();
     return (
       estudiantes.find(
@@ -73,7 +73,7 @@ export class UpdsAdapter implements ProveedorUniversitario {
     );
   }
 
-  async buscarPorDocumento(documento: string): Promise<EstudianteUnificado[]> {
+  async buscarPorDocumento(documento: string): Promise<AcademicRecord[]> {
     const datos = await this.http.get<EstudianteUpds[]>(
       this.universidad,
       `${this.baseUrl}/document/${encodeURIComponent(documento)}`,
@@ -113,7 +113,7 @@ export class UpdsAdapter implements ProveedorUniversitario {
     };
   }
 
-  private convertir(estudiante: EstudianteUpds): EstudianteUnificado {
+  private convertir(estudiante: EstudianteUpds): AcademicRecord {
     const nombre = [estudiante.stuNombres, estudiante.stuApPaterno, estudiante.stuApMaterno]
       .filter((parte) => parte)
       .join(' ');

@@ -10,8 +10,8 @@ import { RolesGuard } from './common/guards/roles.guard';
 import { AuthController } from './identidad/auth.controller';
 import { IdentidadModule } from './identidad/identidad.module';
 import { UsuariosController } from './identidad/usuarios.controller';
-import { IntegracionController } from './integracion/integracion.controller';
-import { IntegracionModule } from './integracion/integracion.module';
+import { UniversitiesController } from './universities/universities.controller';
+import { UniversitiesModule } from './universities/universities.module';
 
 @Module({
   imports: [
@@ -31,7 +31,7 @@ import { IntegracionModule } from './integracion/integracion.module';
     }),
     IdentidadModule,
     AuditoriaModule,
-    IntegracionModule,
+    UniversitiesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },
@@ -46,7 +46,7 @@ export class AppModule implements NestModule {
         AuthController,
         UsuariosController,
         AuditoriaController,
-        IntegracionController,
+        UniversitiesController,
       );
   }
 }

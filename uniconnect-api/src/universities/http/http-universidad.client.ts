@@ -4,7 +4,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { Universidad } from '../interfaces/estudiante-unificado.interface';
+import type { Universidad } from '../interfaces/academic-record.interface';
 
 @Injectable()
 export class HttpUniversidadClient {

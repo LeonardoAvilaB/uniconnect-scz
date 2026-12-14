@@ -4,10 +4,10 @@ import { HttpUniversidadClient } from '../http/http-universidad.client';
 import type {
   EstadisticaUniversidad,
   EstadoAcademico,
-  EstudianteUnificado,
+  AcademicRecord,
   ValidacionUnificada,
-} from '../interfaces/estudiante-unificado.interface';
-import type { ProveedorUniversitario } from '../interfaces/proveedor-universitario.interface';
+} from '../interfaces/academic-record.interface';
+import type { UniversityProvider } from '../interfaces/university-provider.interface';
 
 interface EstudianteUdi {
   id: number;
@@ -38,7 +38,7 @@ interface EstadisticasUdi {
 }
 
 @Injectable()
-export class UdiAdapter implements ProveedorUniversitario {
+export class UniversityAAdapter implements UniversityProvider {
   readonly universidad = 'UDI' as const;
   private readonly baseUrl: string;
 
@@ -49,12 +49,12 @@ export class UdiAdapter implements ProveedorUniversitario {
     this.baseUrl = `${config.getOrThrow<string>('UDI_API_URL')}/students`;
   }
 
-  async listarEstudiantes(): Promise<EstudianteUnificado[]> {
+  async listarEstudiantes(): Promise<AcademicRecord[]> {
     const datos = await this.http.get<EstudianteUdi[]>(this.universidad, this.baseUrl);
     return (datos ?? []).map((estudiante) => this.convertir(estudiante));
   }
 
-  async buscarPorCodigo(codigo: string): Promise<EstudianteUnificado | null> {
+  async buscarPorCodigo(codigo: string): Promise<AcademicRecord | null> {
     const estudiantes = await this.listarEstudiantes();
     return (
       estudiantes.find(
@@ -63,7 +63,7 @@ export class UdiAdapter implements ProveedorUniversitario {
     );
   }
 
-  async buscarPorDocumento(documento: string): Promise<EstudianteUnificado[]> {
+  async buscarPorDocumento(documento: string): Promise<AcademicRecord[]> {
     const datos = await this.http.get<EstudianteUdi[]>(
       this.universidad,
       `${this.baseUrl}/document/${encodeURIComponent(documento)}`,
@@ -103,7 +103,7 @@ export class UdiAdapter implements ProveedorUniversitario {
     };
   }
 
-  private convertir(estudiante: EstudianteUdi): EstudianteUnificado {
+  private convertir(estudiante: EstudianteUdi): AcademicRecord {
     return {
       codRegistro: estudiante.matricula,
       universidad: this.universidad,

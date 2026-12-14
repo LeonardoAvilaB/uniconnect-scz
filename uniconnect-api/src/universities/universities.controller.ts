@@ -1,42 +1,42 @@
 import { Controller, Get, Param } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
-import { IntegracionService } from './integracion.service';
-import { UNIVERSIDADES } from './interfaces/estudiante-unificado.interface';
+import { UniversitiesService } from './universities.service';
+import { UNIVERSIDADES } from './interfaces/academic-record.interface';
 
-@ApiTags('integracion')
+@ApiTags('universities')
 @Controller()
-export class IntegracionController {
-  constructor(private readonly integracionService: IntegracionService) {}
+export class UniversitiesController {
+  constructor(private readonly universitiesService: UniversitiesService) {}
 
   @Get('universidades')
   @ApiOperation({ summary: 'Estado de conexión con cada universidad' })
   verificarUniversidades() {
-    return this.integracionService.verificarUniversidades();
+    return this.universitiesService.verificarUniversidades();
   }
 
   @Get('estadisticas')
   @ApiOperation({ summary: 'Estadísticas por universidad y globales' })
   obtenerEstadisticas() {
-    return this.integracionService.obtenerEstadisticas();
+    return this.universitiesService.obtenerEstadisticas();
   }
 
   @Get('estudiantes')
   @ApiOperation({ summary: 'Estudiantes de todas las universidades' })
   listarTodos() {
-    return this.integracionService.listarTodos();
+    return this.universitiesService.listarTodos();
   }
 
   @Get('estudiantes/documento/:documento')
   @ApiOperation({ summary: 'Busca un documento en todas las universidades' })
   buscarPorDocumento(@Param('documento') documento: string) {
-    return this.integracionService.buscarPorDocumento(documento);
+    return this.universitiesService.buscarPorDocumento(documento);
   }
 
   @Get('estudiantes/:universidad')
   @ApiOperation({ summary: 'Estudiantes de una universidad' })
   @ApiParam({ name: 'universidad', enum: UNIVERSIDADES })
   listarPorUniversidad(@Param('universidad') universidad: string) {
-    return this.integracionService.listarPorUniversidad(universidad);
+    return this.universitiesService.listarPorUniversidad(universidad);
   }
 
   @Get('estudiantes/:universidad/:codigo')
@@ -46,7 +46,7 @@ export class IntegracionController {
     @Param('universidad') universidad: string,
     @Param('codigo') codigo: string,
   ) {
-    return this.integracionService.buscarPorCodigo(universidad, codigo);
+    return this.universitiesService.buscarPorCodigo(universidad, codigo);
   }
 
   @Get('estudiantes/:universidad/:codigo/validacion')
@@ -56,6 +56,6 @@ export class IntegracionController {
     @Param('universidad') universidad: string,
     @Param('codigo') codigo: string,
   ) {
-    return this.integracionService.validarInscripcion(universidad, codigo);
+    return this.universitiesService.validarInscripcion(universidad, codigo);
   }
 }
