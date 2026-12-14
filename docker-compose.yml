@@ -1,4 +1,17 @@
 services:
+  uniconnect-db:
+    image: postgres:17
+    container_name: uniconnect-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: uniconnect
+      POSTGRES_PASSWORD: ${UNICONNECT_DB_PASSWORD}
+      POSTGRES_DB: uniconnect_db
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - uniconnect_db_data:/var/lib/postgresql/data
+
   university-udi-db:
     image: postgres:17
     container_name: university-udi-db
@@ -52,6 +65,7 @@ services:
       - university_upsa_db_data:/var/lib/mysql
 
 volumes:
+  uniconnect_db_data:
   university_udi_db_data:
   university_upds_db_data:
   university_upsa_db_data:
