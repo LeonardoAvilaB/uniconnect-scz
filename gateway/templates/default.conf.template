@@ -1,0 +1,83 @@
+server_tokens off;
+client_max_body_size 1m;
+
+log_format gateway '$remote_addr [$time_local] "$request" $status $body_bytes_sent '
+                   '$request_time $upstream_response_time "$http_user_agent" $request_id';
+
+limit_req_zone $binary_remote_addr zone=login:10m rate=5r/m;
+limit_req_zone $binary_remote_addr zone=api:10m rate=20r/s;
+limit_req_status 429;
+
+upstream uniconnect_api {
+    server ${UNICONNECT_API_UPSTREAM};
+    keepalive 16;
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    access_log /var/log/nginx/access.log gateway;
+
+    default_type application/json;
+    charset utf-8;
+
+    add_header X-Request-ID $request_id always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy no-referrer always;
+
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Request-ID $request_id;
+    proxy_hide_header X-Powered-By;
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 30s;
+
+    error_page 429 = @demasiadas_peticiones;
+    error_page 502 503 504 = @servicio_no_disponible;
+
+    location = /api/auth/login {
+        limit_req zone=login burst=3 nodelay;
+        proxy_pass http://uniconnect_api;
+    }
+
+    location /api/ {
+        limit_req zone=api burst=40 nodelay;
+        proxy_pass http://uniconnect_api;
+    }
+
+    location /docs {
+        proxy_pass http://uniconnect_api;
+    }
+
+    location = /gateway/health {
+        access_log off;
+        return 200 '{"status":"ok","servicio":"uniconnect-gateway"}';
+    }
+
+    location = / {
+        return 200 '{"servicio":"UniConnect SCZ API Gateway","api":"/api","documentacion":"/docs"}';
+    }
+
+    location / {
+        return 404 '{"statusCode":404,"message":"Ruta no encontrada en el gateway","error":"Not Found"}';
+    }
+
+    location @demasiadas_peticiones {
+        default_type application/json;
+        add_header Retry-After 60 always;
+        add_header X-Request-ID $request_id always;
+        return 429 '{"statusCode":429,"message":"Demasiadas peticiones, intente nuevamente en unos segundos","error":"Too Many Requests"}';
+    }
+
+    location @servicio_no_disponible {
+        default_type application/json;
+        add_header X-Request-ID $request_id always;
+        return 502 '{"statusCode":502,"message":"El centralizador UniConnect no está disponible","error":"Bad Gateway"}';
+    }
+}
