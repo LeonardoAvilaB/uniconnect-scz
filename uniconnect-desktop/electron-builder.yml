@@ -1,5 +1,5 @@
-appId: com.electron.app
-productName: uniconnect-desktop
+appId: bo.uniconnect.desktop
+productName: UniConnect SCZ
 directories:
   buildResources: build
 files:

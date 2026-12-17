@@ -19,6 +19,9 @@ server {
 
     access_log /var/log/nginx/access.log gateway;
 
+    root /usr/share/nginx/html;
+    index index.html;
+
     default_type application/json;
     charset utf-8;
 
@@ -60,12 +63,22 @@ server {
         return 200 '{"status":"ok","servicio":"uniconnect-gateway"}';
     }
 
-    location = / {
-        return 200 '{"servicio":"UniConnect SCZ API Gateway","api":"/api","documentacion":"/docs"}';
+    location = /gateway/info {
+        return 200 '{"servicio":"UniConnect SCZ API Gateway","portal":"/","api":"/api","documentacion":"/docs"}';
+    }
+
+    location /gateway/ {
+        return 404 '{"statusCode":404,"message":"Ruta no encontrada en el gateway","error":"Not Found"}';
+    }
+
+    location /assets/ {
+        expires 1y;
+        try_files $uri =404;
     }
 
     location / {
-        return 404 '{"statusCode":404,"message":"Ruta no encontrada en el gateway","error":"Not Found"}';
+        expires -1;
+        try_files $uri $uri/ /index.html;
     }
 
     location @demasiadas_peticiones {

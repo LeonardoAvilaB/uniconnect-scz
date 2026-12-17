@@ -1,10 +1,10 @@
 {
   "name": "uniconnect-desktop",
   "version": "1.0.0",
-  "description": "An Electron application with React and TypeScript",
+  "description": "Aplicación de escritorio de UniConnect SCZ",
   "main": "./out/main/index.js",
-  "author": "example.com",
-  "homepage": "https://electron-vite.org",
+  "author": "Leonardo Avila Bejarano",
+  "homepage": "https://github.com/LeonardoAvilaB/uniconnect-scz",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
