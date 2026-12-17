@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import {
   UNIVERSIDADES,
@@ -36,6 +37,7 @@ export class UniversitiesService {
     const consultas = await this.consultarTodas((proveedor) =>
       proveedor.listarEstudiantes(),
     );
+    this.asegurarDisponibilidad(consultas);
     const datos = consultas.flatMap((consulta) =>
       consulta.resultado.status === 'fulfilled' ? consulta.resultado.value : [],
     );
@@ -74,6 +76,7 @@ export class UniversitiesService {
     const consultas = await this.consultarTodas((proveedor) =>
       proveedor.buscarPorDocumento(documento),
     );
+    this.asegurarDisponibilidad(consultas);
     const datos = consultas.flatMap((consulta) =>
       consulta.resultado.status === 'fulfilled' ? consulta.resultado.value : [],
     );
@@ -89,6 +92,7 @@ export class UniversitiesService {
     const consultas = await this.consultarTodas((proveedor) =>
       proveedor.obtenerEstadisticas(),
     );
+    this.asegurarDisponibilidad(consultas);
     const porUniversidad: EstadisticaUniversidad[] = consultas.flatMap((consulta) =>
       consulta.resultado.status === 'fulfilled' ? [consulta.resultado.value] : [],
     );
@@ -154,6 +158,19 @@ export class UniversitiesService {
       universidad: proveedores[indice].universidad,
       resultado,
     }));
+  }
+
+  private asegurarDisponibilidad<T>(consultas: ConsultaUniversidad<T>[]): void {
+    const disponibles = consultas.filter(
+      (consulta) => consulta.resultado.status === 'fulfilled',
+    );
+    if (disponibles.length === 0) {
+      throw new ServiceUnavailableException(
+        `Ninguna universidad está disponible: ${this.resumirFuentes(consultas)
+          .map((fuente) => `${fuente.universidad} (${fuente.error ?? 'sin respuesta'})`)
+          .join(', ')}`,
+      );
+    }
   }
 
   private resumirFuentes<T>(consultas: ConsultaUniversidad<T>[]) {

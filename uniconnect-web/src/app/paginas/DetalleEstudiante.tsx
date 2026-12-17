@@ -55,6 +55,10 @@ function Ficha({ estudiante, validacion }: Datos) {
     { etiqueta: 'Correo electrónico', valor: estudiante.email },
     { etiqueta: 'Carrera', valor: estudiante.carrera },
     { etiqueta: 'Semestre', valor: String(estudiante.semestre) },
+    {
+      etiqueta: 'Año académico',
+      valor: estudiante.anioAcademico ? `${estudiante.anioAcademico}.º año` : 'Sin registro',
+    },
     { etiqueta: 'Fecha de ingreso', valor: formatearFecha(estudiante.fechaIngreso) },
   ]
 

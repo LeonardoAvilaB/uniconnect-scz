@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpUniversidadClient } from '../http/http-universidad.client';
-import type {
-  EstadisticaUniversidad,
-  EstadoAcademico,
-  AcademicRecord,
-  ValidacionUnificada,
+import {
+  calcularAnioAcademico,
+  type EstadisticaUniversidad,
+  type EstadoAcademico,
+  type AcademicRecord,
+  type ValidacionUnificada,
 } from '../interfaces/academic-record.interface';
 import type { UniversityProvider } from '../interfaces/university-provider.interface';
 
@@ -110,6 +111,7 @@ export class UniversityAAdapter implements UniversityProvider {
       nombreCompleto: `${estudiante.nombres} ${estudiante.apellidos}`.trim(),
       carrera: estudiante.carrera,
       semestre: Number(estudiante.semestre),
+      anioAcademico: calcularAnioAcademico(Number(estudiante.semestre)),
       promedio: this.redondear(estudiante.promedio),
       documento: estudiante.documento,
       email: estudiante.email,

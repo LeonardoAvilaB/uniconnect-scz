@@ -12,6 +12,7 @@ export interface AcademicRecord {
   nombreCompleto: string
   carrera: string
   semestre: number
+  anioAcademico: number | null
   promedio: number
   documento: string
   email: string
