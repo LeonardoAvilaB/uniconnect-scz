@@ -77,9 +77,11 @@ if (!usaMemoria)
     var dbContext = scope.ServiceProvider.GetRequiredService<UpdsDbContext>();
     dbContext.Database.EnsureCreated();
 
-    if (!dbContext.Estudiantes.Any())
+    var codigosExistentes = dbContext.Estudiantes.Select(s => s.StuCodigo).ToHashSet();
+    var nuevos = StudentsData.CreateSeed().Where(s => !codigosExistentes.Contains(s.StuCodigo)).ToList();
+    if (nuevos.Count > 0)
     {
-        dbContext.Estudiantes.AddRange(StudentsData.CreateSeed());
+        dbContext.Estudiantes.AddRange(nuevos);
         dbContext.SaveChanges();
     }
 }
