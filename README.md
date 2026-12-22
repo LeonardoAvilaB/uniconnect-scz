@@ -199,6 +199,24 @@ Si una universidad no responde, la petición devuelve 200 con las demás e indic
 | Repository | En cada universidad: separa la lógica del acceso a la base de datos |
 | Guards / Middleware | JWT y roles en el centralizador; API Key en cada universidad |
 
+## Pruebas automatizadas
+
+Requieren Node.js 24.9 o superior (Jest carga los paquetes de NestJS 12, que son módulos ES).
+
+```powershell
+cd uniconnect-api
+npm test
+cd ..\university-udi-api
+npm test
+```
+
+| Archivo | Qué comprueba |
+|---|---|
+| `uniconnect-api/src/universities/adapters/adapters.spec.ts` | Patrón Adapter: UDI, UPDS y UPSA se traducen al mismo `AcademicRecord` (nombres, estados `A/I/G`, GPA 0–4 → 0–100, año académico) |
+| `uniconnect-api/src/universities/universities.service.spec.ts` | Consulta en paralelo, tolerancia a fallos con `Promise.allSettled`, 503 cuando no responde ninguna, búsqueda por CI y extensión a una cuarta universidad |
+| `uniconnect-api/src/universities/http/http-universidad.client.spec.ts` | API Key en `x-api-key`, 404 → `null`, 401 → 502, caída y tiempo límite → 503 |
+| `university-udi-api/src/students/students.repository.spec.ts` | Patrón Repository: el servicio funciona con el repositorio en memoria o con uno falso, sin depender de TypeORM |
+
 ## Problemas frecuentes
 
 | Síntoma | Causa y solución |
